@@ -1,24 +1,26 @@
 package com.nmautos.billing.ui.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
-import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 
 private val LightColorScheme = lightColorScheme(
-    primary = NavyPrimary,
+    primary = NavyBrand,
     onPrimary = PureWhite,
     primaryContainer = NavyContainer,
     onPrimaryContainer = NavyOnContainer,
-    secondary = EmeraldSecondary,
+    secondary = ActionGreen,
     onSecondary = PureWhite,
     secondaryContainer = EmeraldContainer,
     onSecondaryContainer = EmeraldOnContainer,
-    background = OffWhiteBg,
+    tertiary = ActionOrange,
+    onTertiary = PureWhite,
+    error = ActionRed,
+    onError = PureWhite,
+    background = ScreenBackground,
     onBackground = InkBlack,
     surface = PureWhite,
     onSurface = InkBlack,
@@ -26,23 +28,6 @@ private val LightColorScheme = lightColorScheme(
     onSurfaceVariant = SlateDark,
     outline = BorderGray,
     outlineVariant = BorderLight,
-)
-
-private val DarkColorScheme = darkColorScheme(
-    primary = BlueLightPrimary,
-    onPrimary = BlueDarkOnPrimary,
-    primaryContainer = BlueDarkContainer,
-    onPrimaryContainer = BlueLightOnContainer,
-    secondary = EmeraldLightSecondary,
-    onSecondary = EmeraldDarkOnSecondary,
-    background = DarkBg,
-    onBackground = CrispWhite,
-    surface = DarkSurface,
-    onSurface = CrispWhite,
-    surfaceVariant = DarkSurfaceVariant,
-    onSurfaceVariant = SlateLight,
-    outline = BorderLight,
-    outlineVariant = BorderGray,
 )
 
 private val AppShapes = Shapes(
@@ -53,13 +38,10 @@ private val AppShapes = Shapes(
 
 @Composable
 fun NMBillingTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit,
 ) {
-    val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
-
     MaterialTheme(
-        colorScheme = colorScheme,
+        colorScheme = LightColorScheme,
         typography = Typography,
         shapes = AppShapes,
         content = content,

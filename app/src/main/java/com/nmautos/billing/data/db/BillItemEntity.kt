@@ -12,19 +12,19 @@ import androidx.room.PrimaryKey
             entity = BillEntity::class,
             parentColumns = ["id"],
             childColumns = ["billId"],
-            onDelete = ForeignKey.CASCADE
+            onDelete = ForeignKey.CASCADE,
         ),
         ForeignKey(
             entity = PartEntity::class,
             parentColumns = ["id"],
             childColumns = ["partId"],
-            onDelete = ForeignKey.SET_NULL
-        )
+            onDelete = ForeignKey.SET_NULL,
+        ),
     ],
     indices = [
         Index(value = ["billId"]),
-        Index(value = ["partId"])
-    ]
+        Index(value = ["partId"]),
+    ],
 )
 data class BillItemEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0L,
@@ -32,6 +32,7 @@ data class BillItemEntity(
     val partId: Long? = null,
     val partNameSnapshot: String,
     val unitPricePkr: Long,
+    val costPriceSnapshotPkr: Long? = null,
     val quantity: Int,
-    val lineTotalPkr: Long
+    val lineTotalPkr: Long,
 )

@@ -12,13 +12,13 @@ import androidx.room.PrimaryKey
             entity = ShopEntity::class,
             parentColumns = ["id"],
             childColumns = ["shopId"],
-            onDelete = ForeignKey.CASCADE
+            onDelete = ForeignKey.CASCADE,
         )
     ],
     indices = [
         Index(value = ["shopId"]),
-        Index(value = ["sku"])
-    ]
+        Index(value = ["sku"]),
+    ],
 )
 data class PartEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0L,
@@ -28,8 +28,9 @@ data class PartEntity(
     val category: String = "",
     val bikeModel: String = "",
     val unitPricePkr: Long,
-    val costPricePkr: Long = 0L,
+    val costPricePkr: Long? = null,
     val stockQty: Int = 0,
     val minStockAlert: Int = 0,
-    val updatedAt: Long = System.currentTimeMillis()
+    val isActive: Boolean = true,
+    val updatedAt: Long = System.currentTimeMillis(),
 )

@@ -1,9 +1,9 @@
 package com.nmautos.billing.ui.home
 
+import android.app.Activity
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -13,12 +13,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -27,71 +29,105 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.ReceiptLong
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Storefront
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.view.WindowCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import com.nmautos.billing.R
 import com.nmautos.billing.domain.Shop
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 @Composable
 fun HomeScreen(
     uiState: HomeUiState,
     onSelectShop: (Long) -> Unit,
+    onOpenShopSettings: () -> Unit,
     onOpenNewBill: () -> Unit,
     onOpenPartsInventory: () -> Unit,
     onOpenPastBills: () -> Unit,
     onOpenContractsClients: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val view = LocalView.current
+    if (!view.isInEditMode) {
+        DisposableEffect(view) {
+            val window = (view.context as? Activity)?.window
+            val controller = window?.let { WindowCompat.getInsetsController(it, view) }
+            val previousLightStatusBars = controller?.isAppearanceLightStatusBars
+            controller?.isAppearanceLightStatusBars = false
+            onDispose {
+                if (previousLightStatusBars != null) {
+                    controller.isAppearanceLightStatusBars = previousLightStatusBars
+                }
+            }
+        }
+    }
+
+    var formattedDate by remember { mutableStateOf(formatTodayDate()) }
+
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        formattedDate = formatTodayDate()
+    }
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
-        contentWindowInsets = WindowInsets.safeDrawing,
+        contentWindowInsets = WindowInsets.navigationBars,
+        topBar = {
+            HomeTopBar(
+                dateText = formattedDate,
+                selectedShop = uiState.selectedShop,
+                onOpenShopSettings = onOpenShopSettings,
+            )
+        },
     ) { innerPadding ->
-        BoxWithConstraints(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 16.dp),
+                .padding(innerPadding),
             contentAlignment = Alignment.TopCenter,
         ) {
-            val isWideScreen = maxWidth >= 600.dp
-
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .widthIn(max = 760.dp),
+                    .widthIn(max = 720.dp)
+                    .verticalScroll(rememberScrollState())
+                    .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                HomeHeader(selectedShop = uiState.selectedShop)
-
                 ShopSwitcherCard(
                     shops = uiState.shops,
                     selectedShop = uiState.selectedShop,
                     onSelectShop = onSelectShop,
-                )
-
-                HorizontalDivider(
-                    thickness = 1.dp,
-                    color = MaterialTheme.colorScheme.outlineVariant,
                 )
 
                 val actions = listOf(
@@ -99,7 +135,8 @@ fun HomeScreen(
                         title = stringResource(R.string.btn_new_bill),
                         subtitle = stringResource(R.string.btn_new_bill_desc),
                         icon = Icons.Filled.ReceiptLong,
-                        isPrimary = true,
+                        containerColor = MaterialTheme.colorScheme.error,
+                        height = 110.dp,
                         testTag = "btn_new_bill",
                         onClick = onOpenNewBill,
                     ),
@@ -107,7 +144,8 @@ fun HomeScreen(
                         title = stringResource(R.string.btn_parts_inventory),
                         subtitle = stringResource(R.string.btn_parts_inventory_desc),
                         icon = Icons.Filled.Build,
-                        isPrimary = false,
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        height = 88.dp,
                         testTag = "btn_parts_inventory",
                         onClick = onOpenPartsInventory,
                     ),
@@ -115,7 +153,8 @@ fun HomeScreen(
                         title = stringResource(R.string.btn_past_bills),
                         subtitle = stringResource(R.string.btn_past_bills_desc),
                         icon = Icons.Filled.History,
-                        isPrimary = false,
+                        containerColor = MaterialTheme.colorScheme.secondary,
+                        height = 88.dp,
                         testTag = "btn_past_bills",
                         onClick = onOpenPastBills,
                     ),
@@ -123,50 +162,18 @@ fun HomeScreen(
                         title = stringResource(R.string.btn_contracts_clients),
                         subtitle = stringResource(R.string.btn_contracts_clients_desc),
                         icon = Icons.Filled.Groups,
-                        isPrimary = false,
+                        containerColor = MaterialTheme.colorScheme.tertiary,
+                        height = 88.dp,
                         testTag = "btn_contracts_clients",
                         onClick = onOpenContractsClients,
                     ),
                 )
 
-                if (isWideScreen) {
-                    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(14.dp),
-                        ) {
-                            LargeHomeActionButton(
-                                item = actions[0],
-                                modifier = Modifier.weight(1f),
-                            )
-                            LargeHomeActionButton(
-                                item = actions[1],
-                                modifier = Modifier.weight(1f),
-                            )
-                        }
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(14.dp),
-                        ) {
-                            LargeHomeActionButton(
-                                item = actions[2],
-                                modifier = Modifier.weight(1f),
-                            )
-                            LargeHomeActionButton(
-                                item = actions[3],
-                                modifier = Modifier.weight(1f),
-                            )
-                        }
-                    }
-                } else {
-                    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                        actions.forEach { action ->
-                            LargeHomeActionButton(
-                                item = action,
-                                modifier = Modifier.fillMaxWidth(),
-                            )
-                        }
-                    }
+                actions.forEach { action ->
+                    LargeHomeActionButton(
+                        item = action,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                 }
             }
         }
@@ -174,37 +181,74 @@ fun HomeScreen(
 }
 
 @Composable
-private fun HomeHeader(selectedShop: Shop?) {
-    Row(
+private fun HomeTopBar(
+    dateText: String,
+    selectedShop: Shop?,
+    onOpenShopSettings: () -> Unit,
+) {
+    Surface(
+        color = MaterialTheme.colorScheme.primary,
+        contentColor = MaterialTheme.colorScheme.onPrimary,
+        shadowElevation = 4.dp,
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = stringResource(R.string.app_name),
-                style = MaterialTheme.typography.headlineMedium,
-                color = MaterialTheme.colorScheme.onBackground,
-            )
-            Text(
-                text = stringResource(R.string.home_subtitle),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        if (selectedShop != null) {
-            Surface(
-                shape = MaterialTheme.shapes.small,
-                color = MaterialTheme.colorScheme.primaryContainer,
-                border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary),
-            ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .windowInsetsPadding(WindowInsets.statusBars)
+                .padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = selectedShop.prefix,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier
-                        .padding(horizontal = 14.dp, vertical = 8.dp)
-                        .testTag("active_shop_prefix_badge"),
+                    text = selectedShop?.name ?: stringResource(R.string.app_name),
+                    fontSize = 23.sp,
+                    lineHeight = 27.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = MaterialTheme.colorScheme.onPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.testTag("home_top_bar_title"),
+                )
+                Text(
+                    text = dateText,
+                    fontSize = 14.sp,
+                    lineHeight = 18.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.88f),
+                )
+            }
+
+            if (selectedShop != null) {
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = Color.Transparent,
+                    border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.onPrimary),
+                ) {
+                    Text(
+                        text = selectedShop.prefix,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = MaterialTheme.colorScheme.onPrimary,
+                        modifier = Modifier
+                            .padding(horizontal = 12.dp, vertical = 7.dp)
+                            .testTag("active_shop_prefix_badge"),
+                    )
+                }
+            }
+
+            IconButton(
+                onClick = onOpenShopSettings,
+                modifier = Modifier
+                    .size(48.dp)
+                    .testTag("home_shop_settings_button"),
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Settings,
+                    contentDescription = stringResource(R.string.shop_settings_open_desc),
+                    tint = MaterialTheme.colorScheme.onPrimary,
+                    modifier = Modifier.size(26.dp),
                 )
             }
         }
@@ -218,9 +262,10 @@ private fun ShopSwitcherCard(
     onSelectShop: (Long) -> Unit,
 ) {
     Surface(
-        shape = MaterialTheme.shapes.medium,
+        shape = RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(2.dp, MaterialTheme.colorScheme.outline),
+        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant),
+        shadowElevation = 1.dp,
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(
@@ -295,22 +340,18 @@ private fun ShopOptionButton(
     val containerColor = if (isSelected) {
         MaterialTheme.colorScheme.primary
     } else {
-        MaterialTheme.colorScheme.surfaceVariant
+        MaterialTheme.colorScheme.surface
     }
     val contentColor = if (isSelected) {
         MaterialTheme.colorScheme.onPrimary
     } else {
         MaterialTheme.colorScheme.onSurface
     }
-    val borderColor = if (isSelected) {
-        MaterialTheme.colorScheme.primary
-    } else {
-        MaterialTheme.colorScheme.outline
-    }
+    val borderColor = MaterialTheme.colorScheme.primary
 
     Button(
         onClick = onClick,
-        shape = MaterialTheme.shapes.small,
+        shape = RoundedCornerShape(12.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = containerColor,
             contentColor = contentColor,
@@ -334,6 +375,7 @@ private fun ShopOptionButton(
                     Icon(
                         imageVector = Icons.Filled.CheckCircle,
                         contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onPrimary,
                         modifier = Modifier.size(18.dp),
                     )
                 }
@@ -347,7 +389,11 @@ private fun ShopOptionButton(
             Text(
                 text = "Prefix: ${shop.prefix}",
                 style = MaterialTheme.typography.labelMedium,
-                color = contentColor.copy(alpha = 0.9f),
+                color = if (isSelected) {
+                    MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.9f)
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
             )
         }
     }
@@ -357,7 +403,8 @@ private data class HomeActionItem(
     val title: String,
     val subtitle: String,
     val icon: ImageVector,
-    val isPrimary: Boolean,
+    val containerColor: Color,
+    val height: Dp,
     val testTag: String,
     val onClick: () -> Unit,
 )
@@ -367,82 +414,65 @@ private fun LargeHomeActionButton(
     item: HomeActionItem,
     modifier: Modifier = Modifier,
 ) {
-    if (item.isPrimary) {
-        Button(
-            onClick = item.onClick,
-            shape = MaterialTheme.shapes.medium,
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
-            ),
-            border = BorderStroke(2.dp, MaterialTheme.colorScheme.primary),
-            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 20.dp),
-            modifier = modifier
-                .heightIn(min = 98.dp)
-                .testTag(item.testTag),
+    Button(
+        onClick = item.onClick,
+        shape = RoundedCornerShape(16.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = item.containerColor,
+            contentColor = MaterialTheme.colorScheme.onPrimary,
+        ),
+        elevation = ButtonDefaults.buttonElevation(
+            defaultElevation = 2.dp,
+            pressedElevation = 0.dp,
+        ),
+        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
+        modifier = modifier
+            .heightIn(min = item.height)
+            .testTag(item.testTag),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            LargeHomeActionContent(
-                item = item,
-                subtitleColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.88f),
+            Icon(
+                imageVector = item.icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onPrimary,
+                modifier = Modifier.size(32.dp),
             )
-        }
-    } else {
-        OutlinedButton(
-            onClick = item.onClick,
-            shape = MaterialTheme.shapes.medium,
-            colors = ButtonDefaults.outlinedButtonColors(
-                containerColor = MaterialTheme.colorScheme.surface,
-                contentColor = MaterialTheme.colorScheme.onSurface,
-            ),
-            border = BorderStroke(2.dp, MaterialTheme.colorScheme.outline),
-            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 20.dp),
-            modifier = modifier
-                .heightIn(min = 98.dp)
-                .testTag(item.testTag),
-        ) {
-            LargeHomeActionContent(
-                item = item,
-                subtitleColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text(
+                    text = item.title,
+                    fontSize = 22.sp,
+                    lineHeight = 26.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = item.subtitle,
+                    fontSize = 14.sp,
+                    lineHeight = 18.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.92f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onPrimary,
+                modifier = Modifier.size(28.dp),
             )
         }
     }
 }
 
-@Composable
-private fun LargeHomeActionContent(
-    item: HomeActionItem,
-    subtitleColor: androidx.compose.ui.graphics.Color,
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        Icon(
-            imageVector = item.icon,
-            contentDescription = null,
-            modifier = Modifier.size(34.dp),
-        )
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            Text(
-                text = item.title,
-                fontSize = 21.sp,
-                lineHeight = 26.sp,
-                fontWeight = FontWeight.ExtraBold,
-            )
-            Text(
-                text = item.subtitle,
-                style = MaterialTheme.typography.bodyMedium,
-                color = subtitleColor,
-            )
-        }
-        Icon(
-            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-            contentDescription = null,
-            modifier = Modifier.size(28.dp),
-        )
-    }
-}
+private fun formatTodayDate(): String =
+    SimpleDateFormat("EEE, dd MMM yyyy", Locale.ENGLISH).format(Date())

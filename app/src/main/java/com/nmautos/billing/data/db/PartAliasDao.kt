@@ -16,6 +16,12 @@ interface PartAliasDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(alias: PartAliasEntity): Long
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAll(aliases: List<PartAliasEntity>)
+
+    @Query("DELETE FROM part_aliases WHERE partId = :partId")
+    suspend fun deleteAliasesForPart(partId: Long)
+
     @Update
     suspend fun update(alias: PartAliasEntity)
 

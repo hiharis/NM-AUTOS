@@ -4,7 +4,10 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.TypeConverters
+import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
+import java.util.Calendar
 
 @Database(
     entities = [
@@ -15,9 +18,10 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         BillItemEntity::class,
         ClientEntity::class,
     ],
-    version = 1,
-    exportSchema = false,
+    version = 6,
+    exportSchema = true,
 )
+@TypeConverters(Converters::class)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun shopDao(): ShopDao
     abstract fun partDao(): PartDao
@@ -40,12 +44,19 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE shops ADD COLUMN ownerName TEXT")
+            }
+        }
+
         private fun buildDatabase(appContext: Context): AppDatabase {
             return Room.databaseBuilder(
                 appContext,
                 AppDatabase::class.java,
                 DATABASE_NAME,
             )
+                .addMigrations(MIGRATION_5_6)
                 .addCallback(
                     object : Callback() {
                         override fun onCreate(db: SupportSQLiteDatabase) {
@@ -59,13 +70,14 @@ abstract class AppDatabase : RoomDatabase() {
 
         internal fun seedDefaultShops(db: SupportSQLiteDatabase) {
             val now = System.currentTimeMillis()
+            val currentYear = Calendar.getInstance().get(Calendar.YEAR)
             db.execSQL(
-                "INSERT OR IGNORE INTO shops (name, prefix, nextBillNumber, phone, address, isActive, createdAt) VALUES (?, ?, ?, ?, ?, ?, ?)",
-                arrayOf<Any>("NM Autos", DEFAULT_SHOP_PREFIX, 1, "", "", 1, now),
+                "INSERT OR IGNORE INTO shops (name, prefix, nextBillNumber, seqYear, ownerName, tagline, phone, address, ntnStrn, isActive, createdAt) VALUES (?, ?, ?, ?, NULL, ?, ?, ?, ?, ?, ?)",
+                arrayOf<Any>("NM Autos", DEFAULT_SHOP_PREFIX, 1, currentYear, "", "", "", "", 1, now),
             )
             db.execSQL(
-                "INSERT OR IGNORE INTO shops (name, prefix, nextBillNumber, phone, address, isActive, createdAt) VALUES (?, ?, ?, ?, ?, ?, ?)",
-                arrayOf<Any>("Second Shop", SECOND_SHOP_PREFIX, 1, "", "", 1, now),
+                "INSERT OR IGNORE INTO shops (name, prefix, nextBillNumber, seqYear, ownerName, tagline, phone, address, ntnStrn, isActive, createdAt) VALUES (?, ?, ?, ?, NULL, ?, ?, ?, ?, ?, ?)",
+                arrayOf<Any>("Second Shop", SECOND_SHOP_PREFIX, 1, currentYear, "", "", "", "", 1, now),
             )
         }
     }

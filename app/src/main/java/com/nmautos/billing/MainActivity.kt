@@ -22,6 +22,7 @@ import com.nmautos.billing.ui.home.HomeScreen
 import com.nmautos.billing.ui.home.HomeViewModel
 import com.nmautos.billing.ui.parts.PartsScreen
 import com.nmautos.billing.ui.pastbills.PastBillsScreen
+import com.nmautos.billing.ui.settings.ShopSettingsScreen
 import com.nmautos.billing.ui.theme.NMBillingTheme
 
 object Routes {
@@ -30,6 +31,7 @@ object Routes {
     const val PARTS = "parts"
     const val PAST_BILLS = "past_bills"
     const val CLIENTS = "clients"
+    const val SHOP_SETTINGS = "shop_settings"
 }
 
 class MainActivity : ComponentActivity() {
@@ -66,10 +68,18 @@ fun NMBillingApp() {
             HomeScreen(
                 uiState = uiState,
                 onSelectShop = homeViewModel::onSelectShop,
+                onOpenShopSettings = { navController.navigate(Routes.SHOP_SETTINGS) },
                 onOpenNewBill = { navController.navigate(Routes.NEW_BILL) },
                 onOpenPartsInventory = { navController.navigate(Routes.PARTS) },
                 onOpenPastBills = { navController.navigate(Routes.PAST_BILLS) },
                 onOpenContractsClients = { navController.navigate(Routes.CLIENTS) },
+            )
+        }
+        composable(Routes.SHOP_SETTINGS) {
+            ShopSettingsScreen(
+                activeShop = uiState.selectedShop,
+                shopRepository = shopRepository,
+                onBack = { navController.popBackStack(Routes.HOME, inclusive = false) },
             )
         }
         composable(Routes.NEW_BILL) {

@@ -19,6 +19,9 @@ interface BillItemDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(items: List<BillItemEntity>)
 
+    @Query("DELETE FROM bill_items WHERE billId = :billId")
+    suspend fun deleteItemsForBill(billId: Long)
+
     @Update
     suspend fun update(item: BillItemEntity)
 
