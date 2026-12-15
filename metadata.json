@@ -1,0 +1,6 @@
+{
+  "name": "NM Billing",
+  "description": "Offline billing and spare parts management base app for motorcycle spare parts shops in Pakistan (PKR).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,21 @@
+<resources>
+    <string name="app_name">NM Billing</string>
+    <string name="home_subtitle">Motorcycle Spare Parts • PKR</string>
+    <string name="active_shop_label">Active Shop</string>
+    <string name="switch_shop_hint">Tap to switch shop</string>
+    <string name="btn_new_bill">+ New Bill</string>
+    <string name="btn_new_bill_desc">Create retail or contract invoice</string>
+    <string name="btn_parts_inventory">Parts Inventory</string>
+    <string name="btn_parts_inventory_desc">Browse parts, aliases &amp; stock</string>
+    <string name="btn_past_bills">Past Bills</string>
+    <string name="btn_past_bills_desc">View saved bills &amp; PDFs</string>
+    <string name="btn_contracts_clients">Contracts &amp; Clients</string>
+    <string name="btn_contracts_clients_desc">Manage workshop &amp; contract accounts</string>
+    <string name="back_button">Back</string>
+    <string name="back_to_home">Back to Home</string>
+    <string name="placeholder_badge">BASE MODULE PLACEHOLDER</string>
+    <string name="placeholder_new_bill_msg">Billing entry screen will be implemented in the next module.</string>
+    <string name="placeholder_parts_msg">Parts inventory and alias search will be implemented in the next module.</string>
+    <string name="placeholder_past_bills_msg">Saved bills history and PDF export will be implemented in the next module.</string>
+    <string name="placeholder_clients_msg">Contract clients and GST profiles will be implemented in the next module.</string>
+</resources>
