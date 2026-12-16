@@ -9,6 +9,7 @@ Search parts in seconds, make a bill, get a clean PDF invoice, and keep every pa
 ![Platform](https://img.shields.io/badge/platform-Android-3DDC84?logo=android&logoColor=white)
 ![Kotlin](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?logo=kotlin&logoColor=white)
 ![Database](https://img.shields.io/badge/database-Room%20(SQLite)-003B57)
+![License](https://img.shields.io/badge/license-MIT-blue)
 ![Status](https://img.shields.io/badge/status-in%20development-orange)
 
 [Download](https://github.com/hiharis/NM-AUTOS/releases/latest) · [Report a bug](https://github.com/hiharis/NM-AUTOS/issues) · [Releases](https://github.com/hiharis/NM-AUTOS/releases)
@@ -60,8 +61,9 @@ It is designed for one person at a counter on a phone: large buttons, very littl
 - Edit shop details any time from Settings
 
 **Updates**
-- Check for updates from GitHub Releases inside the app
-- APK checksum (SHA-256) is verified before installing
+- The app checks GitHub Releases on start and offers newer builds
+- Newer is decided by build date and time, not by the version name
+- The APK checksum (SHA-256) is verified before installing
 
 ## Tech stack
 
@@ -126,7 +128,7 @@ Data is stored on the phone, so backups matter.
 | `REQUEST_INSTALL_PACKAGES` | Install the downloaded update |
 | `MANAGE_EXTERNAL_STORAGE` | Keep the backup folder outside the app so it survives reinstall |
 
-The app has no ads, no analytics and no account system. Shop data never leaves the phone unless you copy or share it yourself.
+The app has no ads, no analytics and no account system. Shop data stays on the phone unless you copy or share it yourself. The internet is used only to check GitHub for updates.
 
 ## Build from source
 
@@ -159,14 +161,18 @@ Every release must use the same key, and the version code must go up each time, 
 - [ ] Government contract mode with GST and a private margin panel
 - [ ] PIN lock for settings
 
+## License
+
+Released under the [MIT License](LICENSE). You are free to use, copy, modify and distribute this software. It is provided "as is", without warranty of any kind.
+
+NM Billing is a billing helper, not certified tax software. You are responsible for following the invoicing and tax rules where you operate. Shop names, logos, phone numbers and location codes belong to their owners. Unofficial forks should not reuse the NM Billing name or any shop's branding.
+
 ## Contributing
 
-Issues and pull requests are welcome. For larger changes, open an issue first to discuss the idea.
+This is a free, open source, non-profit project. You are welcome to fork it and build your own version at any time.
+
+To contribute to **this** repository, read [CONTRIBUTING.md](CONTRIBUTING.md) and ask for permission first by email: **hariskhan.forwork@gmail.com**. Pull requests sent without approval may be closed without review.
 
 ## Author
 
 Vibe coded by **Muhammad Haris** ([@hiharis](https://github.com/hiharis)).
-
-## License
-
-No license has been chosen yet. Add a `LICENSE` file to the repository and name it here. Until then, all rights are reserved by default.
